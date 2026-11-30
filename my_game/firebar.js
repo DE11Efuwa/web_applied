@@ -1,4 +1,7 @@
 // ファイアバー：作る・入れる・動かす・描く（足すものの形）
+// 持つもの：createBar・bars・resetBars
+// 毎回どう変えるか：updateBars・collideWithBars
+// どう描くか：ballsOf・drawBars
 
 const BALL_COUNT = 5;    // 1本の火の玉の数
 const BALL_GAP = 20;     // 火の玉の間（px）
@@ -34,6 +37,22 @@ function ballsOf(bar) {
 function updateBars(dt) {
   for (const bar of bars) {
     bar.angle = bar.angle + bar.speed * dt;
+  }
+}
+ 
+// 当たったら HP を減らす（８-１と同じ：当たらない時間の間は減らさない）
+function collideWithBars() {
+  if (player.hitTimer > 0) {
+    return;
+  }
+  for (const bar of bars) {
+    for (const ball of ballsOf(bar)) {
+      if (aabb(player, ball)) {
+        player.hp = player.hp - 1;      // ★ player.js の値を書き換える
+        player.hitTimer = HIT_TIME;
+        return;
+      }
+    }
   }
 }
 
