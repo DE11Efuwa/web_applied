@@ -6,6 +6,7 @@ function resetGame() {
   resetPlayer();
   resetEnemies();
   resetBars();               // ９-５
+  resetLeaves();
   score = 0;
 }
  
@@ -42,6 +43,8 @@ function update(dt) {
   }
   const prevBottom = player.y + player.h;   // 動かす前（前の回）の、プレイヤーの下の辺
   updatePlayer(dt);
+  updateLeaves(dt);
+  collideWithLeaves();
   spawnEnemies(dt);
   updateEnemies(dt);
   collideWithEnemies(prevBottom);
@@ -78,6 +81,7 @@ function drawHud() {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawStage();
+  drawLeaves();
     if (gameState === "title") {
     drawMessage("ふみふみパニック", "Enter かクリックで始める");
     drawAim();
