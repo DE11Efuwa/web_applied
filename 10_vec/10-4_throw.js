@@ -17,7 +17,7 @@ canvas.addEventListener("pointermove", (e) => {
 function aimAngle() {
   return Math.atan2(mouse.y - start.y, mouse.x - start.x);
 }
- 
+
 // canvas をクリックしたら（pointerdown）
 canvas.addEventListener("pointerdown", () => {
   // 投げる向き a を出す（aimAngle）
@@ -56,7 +56,7 @@ function draw() {
   ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
 
   const a = aimAngle();
-   
+
   // 投げる前に、飛ぶ道すじを点で出す（同じ moveBall を先に回す）
   const p = { x: start.x, y: start.y, vx: Math.cos(a) * THROW_SPEED, vy: Math.sin(a) * THROW_SPEED };
   ctx.fillStyle = "#64748b";
