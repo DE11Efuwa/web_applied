@@ -17,7 +17,7 @@ let leaves = [];
 function resetLeaves() {
   leaves = [];
 
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     leaves.push({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
