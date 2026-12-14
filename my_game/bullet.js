@@ -5,7 +5,11 @@
 
 const BULLET_SPEED = 500;     // 弾の速さ（px/秒）
 const BULLET_SIZE = 8;
+const BULLET_MAX_DISTANCE = 300; // 弾が進める最大距離
 const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）
+const SPARK_COUNT = 14;  // 火花の数
+const SPARK_LIFE = 0.4;  // 火花が消えるまでの時間
+let sparks = [];         // 火花を入れる配列
 
 // ① 作る：中心の位置と、向き（角度）から弾を作る
 function createBullet(cx, cy, angle) {
@@ -14,10 +18,25 @@ function createBullet(cx, cy, angle) {
     y: cy - BULLET_SIZE / 2,
     w: BULLET_SIZE,
     h: BULLET_SIZE,
+    startX: cx,
+    startY: cy,
     vx: Math.cos(angle) * BULLET_SPEED,   // 向き（長さ1）× 速さ
     vy: Math.sin(angle) * BULLET_SPEED,
     alive: true
   };
+}
+
+// 火花を作る
+function addSparks(x, y) {
+  for (let i = 0; i < SPARK_COUNT; i++) {
+    sparks.push({
+      x: x,
+      y: y,
+      vx: (Math.random() * 2 - 1) * 260,
+      vy: -60 - Math.random() * 300,
+      life: SPARK_LIFE
+    });
+  }
 }
 
 // ② 入れる
@@ -58,10 +77,17 @@ function updateBullets(dt) {
   for (const b of bullets) {
     b.x = b.x + b.vx * dt;
     b.y = b.y + b.vy * dt;
+    const dx = b.x + b.w / 2 - b.startX;
+    const dy = b.y + b.h / 2 - b.startY;
+
+    if (Math.hypot(dx, dy) > BULLET_MAX_DISTANCE) {
+      b.alive = false;
+    }
     if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
       b.alive = false;   // 画面の外
     }
   }
+  
   bullets = bullets.filter((b) => b.alive);
 }
  
@@ -71,6 +97,7 @@ function collideBullets() {
     for (const enemy of enemies) {
       if (b.alive && enemy.alive && aabb(b, enemy)) {
         b.alive = false;
+        addSparks(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2);
         enemy.alive = false;     // ★ enemy.js の敵を書き換える
         score = score + 1;       // ★ main.js の値を書き換える
       }
@@ -87,4 +114,28 @@ function drawBullets() {
   }
   ctx.fillStyle = "#e8eeff";
   ctx.fillText("弾 = " + bullets.length, 10, 60);
+}
+
+// 火花を動かす
+function updateSparks(dt) {
+  for (const s of sparks) {
+    s.vy += GRAVITY * 0.5 * dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.life -= dt;
+  }
+
+  sparks = sparks.filter((s) => s.life > 0);
+}
+
+// 火花を描く
+function drawSparks() {
+  ctx.fillStyle = "#ffd166";
+
+  for (const s of sparks) {
+    ctx.globalAlpha = s.life / SPARK_LIFE;
+    ctx.fillRect(s.x - 2, s.y - 2, 4, 4);
+  }
+
+  ctx.globalAlpha = 1;
 }
